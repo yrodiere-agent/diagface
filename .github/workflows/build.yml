@@ -1,0 +1,36 @@
+name: Build Pebble Project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential nodejs npm
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Pebble CLI and SDK
+        run: |
+          uv tool install --python 3.13 pebble-tool
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/pebble" sdk install latest
+
+      - name: Build project
+        run: pebble build
+
+      - name: Upload compiled .pbw artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pebble-build
+          path: build/*.pbw

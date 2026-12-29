@@ -3,6 +3,7 @@
   "author": "MakeAwesomeHappen",
   "version": "1.0.0",
   "keywords": ["pebble-app"],
+  "license": "Apache-2.0",
   "private": true,
   "dependencies": {},
   "pebble": {
@@ -20,7 +21,7 @@
       "gabbro"
     ],
     "watchapp": {
-      "watchface": false
+      "watchface": true
     },
     "messageKeys": [
       "dummy"

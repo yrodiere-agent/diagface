@@ -1,45 +1,22 @@
 # diagface
 
-A Pebble watchapp/watchface written in C using the Pebble SDK.
+diagface is a planned plugin-extensible Pebble watchface inspired by Blockface’s diagonal layout. The hours sit at the upper left and the minutes at the lower right. Plugins are the intended way to extend the face, so expect fewer built-in settings. For the original experience, use Blockface.
 
-## Building & running
+The current C source is the SDK starter. The clock layout and plugin support are still to be implemented.
+
+## Development
+
+Pebble Time 2 (2026), called `emery` in the Pebble SDK, is the primary target. Both the build and CI include the other watches listed in [package.json](package.json) on a best-effort basis.
 
 ```sh
-pebble build                          # build for all targetPlatforms
-pebble install --emulator emery       # install on the emery emulator
-pebble install --phone <ip>           # install to a paired phone
+pebble build
+pebble install --emulator emery --vnc
 ```
 
-## Target platforms
+See the [verification skill](.agents/skills/pebble-verify/SKILL.md) for logs, screenshots and interaction checks, and the [Pebble SDK documentation](https://developer.repebble.com/) for the C API.
 
-`targetPlatforms` in `package.json` controls which watches you build for. The
-modern Pebble hardware is **emery** (Pebble Time 2), **gabbro** (Pebble Round
-2), and **flint** (Pebble 2 Duo); the original Pebble platforms (aplite,
-basalt, chalk, diorite) are included by default for backwards compatibility.
+## Contributing
 
-With `"flexible": true` beside it, `any` builds one binary for every display,
-round and rectangular, in colour and in black and white, so the app also fills
-the display of watches newer than the SDK. Lay out from the window bounds rather
-than from a display size, use `PBL_IF_ROUND_ELSE()` and `COLOR_FALLBACK()` in
-code that runs rather than `#if defined(PBL_ROUND)`, and ask
-`platform_has_feature()` for what a watch has. An entry such as `rect~color`
-narrows the binary down to those displays. Run `pebble doctor` to find what ties
-the source to one display.
+This is a hobby project. Issues and pull requests are welcome, though replies and reviews may take time. Feel free to fork it and take it in your own direction.
 
-## Project layout
-
-```
-src/c/           C source for the watchapp
-src/pkjs/        PebbleKit JS (phone-side) source, if any
-worker_src/c/    Background worker source, if any
-resources/       Images, fonts, and other bundled resources
-package.json     Project metadata (UUID, platforms, resources, message keys)
-wscript          Build rules — usually no need to edit
-```
-
-By default this project is configured as a watchapp. To make it a watchface,
-set `pebble.watchapp.watchface` to `true` in `package.json`.
-
-## Documentation
-
-Full SDK docs, tutorials, and API reference: <https://developer.repebble.com>
+Licensed under the [Apache License, Version 2.0](LICENSE).

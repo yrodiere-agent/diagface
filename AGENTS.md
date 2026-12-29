@@ -115,6 +115,7 @@ Key Entry Points:
 
 ## Development Best Practices
 
+- Use the `spec-driven-development` skill for changes that affect requirements or technical design decisions.
 - Whenever making changes, run `pebble screenshot --scale 6 --no-open screenshot.png` and view the screenshot to make sure it's what the user requested. If not, make more changes until it does what it's supposed to.
 
 ## Emulator Button Control

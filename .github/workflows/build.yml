@@ -34,3 +34,4 @@ jobs:
         with:
           name: pebble-build
           path: build/*.pbw
+          if-no-files-found: error

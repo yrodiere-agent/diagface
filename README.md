@@ -4,7 +4,7 @@ diagface is a plugin-extensible Pebble watchface inspired by Blockface’s diago
 
 Open the watchface settings in the Pebble mobile app to assign a built-in clock field or an installed plugin’s reading to a row. Each corner has four rows. Combine rows 1–2 or 3–4 to enlarge a reading, and split the pair to restore its individual assignments.
 
-The Clock section previews all nine built-in LECO numeral variants and six additional clock typefaces. Stroke width is independent of the clock typeface. Choose Native, +1 pixel, or +2 pixels. Select **Preview on watch** to try an unsaved style for 30 seconds, or **Save settings** to keep it. The default is LECO Bold 38 with one pixel of extra width.
+The Clock section previews all nine built-in LECO numeral variants and five additional clock typefaces. Stroke width is independent of the clock typeface. Choose Native, +1 pixel, or +2 pixels. Select **Preview on watch** to try an unsaved style for 30 seconds, or **Save settings** to keep it. The default is LECO Bold 38 with one pixel of extra width.
 
 ## Development
 

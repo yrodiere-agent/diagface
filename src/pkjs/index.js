@@ -164,7 +164,7 @@ function subscribe(row, data, error, namesOnly) {
 
 function clockStyle(value) {
   return typeof value === "number" && value === (value | 0) && value >= 0 &&
-    (value >> 4) <= 2 && (value & 15) <= 14 ? value : 0x17;
+    (value >> 4) <= 2 && (value & 15) <= 13 ? value : 0x17;
 }
 
 function refresh() {

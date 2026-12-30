@@ -27,7 +27,7 @@ static const struct { const char *key; int height; } clock_fonts[] = {
   {FONT_KEY_LECO_38_BOLD_NUMBERS, 38},
   {FONT_KEY_LECO_60_BOLD_NUMBERS_AM_PM, 60},
 };
-enum { STYLE_KEY = 120, DEFAULT_STYLE = 0x17, EXTRA_CLOCK_FONTS = 6 };
+enum { STYLE_KEY = 120, DEFAULT_STYLE = 0x17, EXTRA_CLOCK_FONTS = 5 };
 static uint8_t saved_style = DEFAULT_STYLE, current_style = DEFAULT_STYLE;
 static AppTimer *preview_timer;
 

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>diagface settings</title>
+  <style>
+    body {
+      font: 1rem system-ui;
+      max-width: 36rem;
+      margin: auto;
+      padding: 1rem;
+    }
+    fieldset {
+      margin: 1rem 0;
+      border: 1px solid #888;
+      border-radius: 0.4rem;
+    }
+    label {
+      display: block;
+      margin: 0.5rem 0;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 0.35rem;
+      max-width: 100%;
+    }
+    select {
+      display: block;
+      width: 100%;
+    }
+  </style>
+  <h1>Watchface settings</h1>
+  <main></main>
+  <button disabled id="save">Save settings</button>
+  <output role="status"></output>
+  <script>
+    const main = document.querySelector("main"),
+      statusText = document.querySelector("output");
+    const sources = [
+      {
+        name: "Preferred weather",
+        category: "weather",
+        item: "location",
+        properties: {
+          temperature: ["shortText", "numericValue"],
+          condition: ["icon", "shortText"],
+        },
+      },
+    ];
+    let config;
+    const call = (op, data = {}) =>
+      Pebble.sendMessage("pkjs", Object.assign({ op }, data));
+    function element(parent, tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text || "";
+      parent.appendChild(node);
+      return node;
+    }
+    function select(parent, label, choices, current, change) {
+      const input = element(element(parent, "label", label), "select");
+      if (current && !choices.some((c) => c[0] === current))
+        choices.push([current, current + " (unavailable)"]);
+      choices.forEach(([value, text]) =>
+        input.add(new Option(text, value, false, value === current)),
+      );
+      input.onchange = () => change(input.value);
+      return input;
+    }
+    function sourceKey(s) {
+      return JSON.stringify([s.plugin || "", s.category, s.item]);
+    }
+    const names = ["Empty", "Weekday", "Month", "Day of month", "AM/PM"];
+    function editor(parent, row, replace) {
+      const choices = names
+        .map((n, i) => [String(i), n])
+        .concat(sources.map((s) => [sourceKey(s), s.name]));
+      const key = row.kind === 5 ? sourceKey(row) : String(row.kind || 0);
+      select(parent, "Source", choices, key, (value) => {
+        const s = sources.find((s) => sourceKey(s) === value);
+        replace(
+          s
+            ? { kind: 5, plugin: s.plugin, category: s.category, item: s.item }
+            : { kind: Number(value) },
+        );
+        render();
+      });
+      if (row.kind !== 5) return;
+      const source = sources.find((s) => sourceKey(s) === key);
+      const first =
+        row.category === "weather" && row.item === "location"
+          ? "First saved weather location"
+          : "First instance";
+      const instance = select(
+        parent,
+        "Instance",
+        [["", first]],
+        row.instance || "",
+        (v) => (row.instance = v),
+      );
+      call("instances", { source: row }).then((items) => {
+        if (!Array.isArray(items)) return;
+        items.forEach(([id, name]) => {
+          const existing = Array.from(instance.options).find(
+            (o) => o.value === id,
+          );
+          if (existing) existing.text = name;
+          else instance.add(new Option(name, id, false, row.instance === id));
+        });
+      });
+      const texts = [["", "None"]],
+        icons = [["", "None"]];
+      Object.entries((source && source.properties) || {}).forEach(
+        ([prop, shapes]) => {
+          shapes.forEach((shape) => {
+            if (shape === "shortText" || shape === "numericValue")
+              texts.push([JSON.stringify([prop, shape]), prop + " · " + shape]);
+            if (shape === "icon") icons.push([prop, prop]);
+          });
+        },
+      );
+      select(
+        parent,
+        "Text",
+        texts,
+        row.text ? JSON.stringify([row.text, row.shape]) : "",
+        (v) => {
+          [row.text, row.shape] = v ? JSON.parse(v) : ["", ""];
+          if (row.text && row.before && row.after) row.after = "";
+          render();
+        },
+      );
+      ["before", "after"].forEach((side) => {
+        const other = side === "before" ? "after" : "before";
+        select(parent, "Icon " + side, icons.slice(), row[side] || "", (v) => {
+          row[side] = v;
+          if (v && row.text) row[other] = "";
+          render();
+        });
+      });
+    }
+    // Native-weight 18:26 samples in typeface order, two 121 × 89 fields per row.
+    const samples = new Image();
+    samples.src = "data:image/png;base64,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";
+    function clockEditor() {
+      const box = element(main, "fieldset");
+      element(box, "legend", "Clock");
+      const labels = ["Light 28", "Regular 42", "Regular 60", "Bold 20",
+        "Bold 26", "Bold 32", "Bold 36", "Bold 38", "Bold 60"].map(name => "LECO " + name)
+        .concat(["Quartz LCD", "Bungee", "Black Ops One", "Saira Stencil One", "Arcade Sans", "Tektur Black"]);
+      let style = config.clockStyle ?? 0x17;
+      const variant = select(box, "Clock typeface", labels.map((name, i) => [String(i), name]),
+        String(style & 15), update);
+      const stroke = select(box, "Extra stroke width", [["0", "Native"], ["1", "+1 pixel"], ["2", "+2 pixels"]],
+        String(style >> 4), update);
+      const canvas = element(box, "canvas");
+      canvas.width = 200;
+      canvas.height = 228;
+      canvas.setAttribute("aria-label", "Clock preview showing 18:26");
+      const button = element(box, "button", "Preview on watch for 30 seconds");
+      button.style.display = "block";
+      button.onclick = async () => {
+        await call("previewClock", {style});
+        statusText.textContent = "Watch preview requested.";
+      };
+      function update() {
+        style = Number(variant.value) + 16 * Number(stroke.value);
+        config.clockStyle = style;
+        paint();
+      }
+      function paint() {
+        if (!samples.naturalWidth) return;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "black";
+        ctx.fillRect(0, 0, 200, 228);
+        for (let part = 0; part < 2; part++) {
+          const x = part ? 73 : 6, y = part ? 120 : 19;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, 121, 89);
+          ctx.clip();
+          ctx.globalCompositeOperation = "lighten";
+          const draw = (dx, dy) => ctx.drawImage(samples, part * 121, Number(variant.value) * 89,
+            121, 89, x + dx, y + dy, 121, 89);
+          draw(0, 0);
+          for (let i = 1; i <= Number(stroke.value); i++) {
+            draw(i, 0); draw(-i, 0); draw(0, i); draw(0, -i);
+          }
+          ctx.globalCompositeOperation = "multiply";
+          ctx.fillStyle = part ? "#55ffff" : "#55aaff";
+          ctx.fillRect(x, y, 121, 89);
+          ctx.restore();
+        }
+      }
+      samples.onload = paint;
+      paint();
+    }
+    function render() {
+      main.replaceChildren();
+      clockEditor();
+      for (let p = 0; p < 4; p++) {
+        if (p % 2 === 0) element(main, "h2", p ? "Lower left" : "Upper right");
+        const box = element(main, "fieldset"),
+          start = (p % 2) * 2 + 1;
+        element(box, "legend", "Rows " + start + "–" + (start + 1));
+        const label = element(box, "label"),
+          check = element(label, "input");
+        check.type = "checkbox";
+        check.checked = config.merged[p];
+        label.append(" Combine rows");
+        check.onchange = () => {
+          config.merged[p] = check.checked;
+          render();
+        };
+        if (config.merged[p])
+          editor(box, config.pairs[p], (v) => (config.pairs[p] = v));
+        else
+          for (let j = 0; j < 2; j++) {
+            const i = 2 * p + j;
+            element(box, "h3", "Row " + (start + j));
+            editor(box, config.rows[i], (v) => (config.rows[i] = v));
+          }
+      }
+    }
+    call("load")
+      .then((data) => {
+        config = data.config;
+        data.plugins.forEach((plugin) =>
+          (plugin.sources || []).forEach((s) =>
+            s.items.forEach((item) =>
+              sources.push({
+                plugin: plugin.uuid,
+                name: plugin.name + " · " + s.category + "/" + item,
+                category: s.category,
+                item,
+                properties: s.properties,
+              }),
+            ),
+          ),
+        );
+        render();
+        save.disabled = false;
+      })
+      .catch(
+        () =>
+          (statusText.textContent =
+            "Open diagface on the watch, then reopen settings."),
+      );
+    save.onclick = async () => {
+      const result = await call("save", { config });
+      statusText.textContent = result.saved
+        ? "Settings saved."
+        : "Save failed.";
+    };
+  </script>
+</html>

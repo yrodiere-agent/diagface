@@ -12,22 +12,33 @@
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [
-      "aplite",
-      "basalt",
-      "chalk",
-      "diorite",
       "emery",
-      "flint",
-      "gabbro"
+      "flint"
     ],
     "watchapp": {
       "watchface": true
     },
     "messageKeys": [
-      "dummy"
+      "Slot",
+      "Reading",
+      "ClockStyle"
     ],
     "resources": {
-      "media": []
-    }
+      "media": [
+        {"type": "raw", "name": "CLOCK_DIGITS", "file": "data/clock-digits.bin"},
+        {"type": "raw", "name": "CLOCK_FONT_LICENSES", "file": "licenses/clock-fonts.txt"}
+      ]
+    },
+    "capabilities": [
+      "configurable"
+    ],
+    "configPage": "settings.html",
+    "usesPermissions": [
+      {
+        "name": "Location",
+        "reason": "Display weather for your saved Pebble locations.",
+        "required": false
+      }
+    ]
   }
 }

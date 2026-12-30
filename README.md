@@ -1,12 +1,14 @@
 # diagface
 
-diagface is a planned plugin-extensible Pebble watchface inspired by Blockface’s diagonal layout. The hours sit at the upper left and the minutes at the lower right. Plugins are the intended way to extend the face, so expect fewer built-in settings. For the original experience, use Blockface.
+diagface is a plugin-extensible Pebble watchface inspired by Blockface’s diagonal layout. The hours sit at the upper left and the minutes at the lower right. Plugins are the intended way to extend the face, so expect fewer built-in settings. For the original experience, use Blockface.
 
-The current C source is the SDK starter. The clock layout and plugin support are still to be implemented.
+Open the watchface settings in the Pebble mobile app to assign a built-in clock field or an installed plugin’s reading to a row. Each corner has four rows. Combine rows 1–2 or 3–4 to enlarge a reading, and split the pair to restore its individual assignments.
+
+The Clock section previews all nine built-in LECO numeral variants and six additional clock typefaces. Stroke width is independent of the clock typeface. Choose Native, +1 pixel, or +2 pixels. Select **Preview on watch** to try an unsaved style for 30 seconds, or **Save settings** to keep it. The default is LECO Bold 38 with one pixel of extra width.
 
 ## Development
 
-Pebble Time 2 (2026), called `emery` in the Pebble SDK, is the primary target. Both the build and CI include the other watches listed in [package.json](package.json) on a best-effort basis.
+Pebble Time 2 (2026), called `emery` in the Pebble SDK, is the primary target. Pebble 2 Duo (`flint`) is the only other supported watch.
 
 ```sh
 pebble build
@@ -17,7 +19,7 @@ See the [verification skill](.agents/skills/pebble-verify/SKILL.md) for logs, sc
 
 ### Finding your way around
 
-The starter lives in [src/c/diagface.c](src/c/diagface.c). Its `main` initializes a single window and enters the event loop. The window owns a text layer, and `prv_click_config_provider` registers the starter’s Up, Down and Select handlers. The `pebble.watchapp.watchface` flag in [package.json](package.json) identifies the app type. Optional directories are `src/pkjs/` for phone-side JavaScript, `worker_src/c/` for a background worker and `resources/` for bundled assets. On-watch Alloy JavaScript is available on emery and gabbro only.
+The [watchface](src/c/diagface.c) draws the clock and cached readings. Its [PebbleKit JS companion](src/pkjs/index.js) subscribes to plugin sources and sends updates to the watch. The [bundled settings page](settings.html) discovers sources and edits horizontal assignments through the companion.
 
 Start with the [C watchface tutorial](https://developer.repebble.com/tutorials/watchface-tutorial/part1.md), [button guide](https://developer.repebble.com/guides/events-and-services/buttons.md) or [layer guide](https://developer.repebble.com/guides/user-interfaces/layers.md). For resources, graphics, communication, services, debugging, design or publishing, search the [SDK page index](https://developer.repebble.com/llms.txt). Prefer its Markdown links when reading from the terminal.
 

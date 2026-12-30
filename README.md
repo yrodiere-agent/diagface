@@ -1,6 +1,8 @@
 # diagface
 
-diagface is a plugin-extensible Pebble watchface inspired by Blockface’s diagonal layout. The hours sit at the upper left and the minutes at the lower right. Plugins are the intended way to extend the face, so expect fewer built-in settings. For the original experience, use Blockface.
+I reimplemented Blockface for my own use, especially to display readings from Pebble plugins. If you’re looking for a neat, well-maintained watchface, I recommend the original [Blockface](https://apps.repebble.com/blockface_68f5327e7d70d40009d21a5a).
+
+The hours sit at the upper left and the minutes at the lower right. Plugins are the intended way to extend the face, so expect fewer built-in settings.
 
 Open the watchface settings in the Pebble mobile app to assign a built-in clock field or an installed plugin’s reading to a row. Each corner has four rows. Combine rows 1–2 or 3–4 to enlarge a reading, and split the pair to restore its individual assignments.
 

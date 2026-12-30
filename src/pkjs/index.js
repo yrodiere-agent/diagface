@@ -163,16 +163,13 @@ function subscribe(row, data, error, namesOnly) {
 }
 
 function clockStyle(value) {
-  if (typeof value !== "number" || value !== (value | 0) || value < 0 ||
-      (value >> 4) > 2 || (value & 15) > 14) return 0x17;
-  // Retired typeface ID 13 falls back to LECO Bold 38 with the saved stroke.
-  return (value & 15) === 13 ? (value & 0xf0) | 7 : value;
+  return typeof value === "number" && value === (value | 0) && value >= 0 &&
+    (value >> 4) <= 2 && (value & 15) <= 13 ? value : 0x17;
 }
 
 function refresh() {
-  config.clockStyle = clockStyle(config.clockStyle);
   delete pending.preview;
-  pending.style = [config.clockStyle, 0];
+  pending.style = [clockStyle(config.clockStyle), 0];
   flush();
   subscriptions.forEach(function (s) {
     s.unsubscribe();

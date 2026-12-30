@@ -151,7 +151,7 @@
         "Bold 26", "Bold 32", "Bold 36", "Bold 38", "Bold 60"].map(name => "LECO " + name)
         .concat(["Quartz LCD", "Bungee", "Black Ops One", "Saira Stencil One", "Tektur Black"]);
       let style = config.clockStyle ?? 0x17;
-      const variant = select(box, "Clock typeface", labels.map((name, i) => [String(i === 13 ? 14 : i), name]),
+      const variant = select(box, "Clock typeface", labels.map((name, i) => [String(i), name]),
         String(style & 15), update);
       const stroke = select(box, "Extra stroke width", [["0", "Native"], ["1", "+1 pixel"], ["2", "+2 pixels"]],
         String(style >> 4), update);
@@ -182,7 +182,7 @@
           ctx.rect(x, y, 121, 89);
           ctx.clip();
           ctx.globalCompositeOperation = "lighten";
-          const draw = (dx, dy) => ctx.drawImage(samples, part * 121, variant.selectedIndex * 89,
+          const draw = (dx, dy) => ctx.drawImage(samples, part * 121, Number(variant.value) * 89,
             121, 89, x + dx, y + dy, 121, 89);
           draw(0, 0);
           for (let i = 1; i <= Number(stroke.value); i++) {

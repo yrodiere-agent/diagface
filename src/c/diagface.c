@@ -27,12 +27,12 @@ static const struct { const char *key; int height; } clock_fonts[] = {
   {FONT_KEY_LECO_38_BOLD_NUMBERS, 38},
   {FONT_KEY_LECO_60_BOLD_NUMBERS_AM_PM, 60},
 };
-enum { STYLE_KEY = 120, DEFAULT_STYLE = 0x17, RETIRED_FONT = 13, TEKTUR_FONT = 14 };
+enum { STYLE_KEY = 120, DEFAULT_STYLE = 0x17, EXTRA_CLOCK_FONTS = 5 };
 static uint8_t saved_style = DEFAULT_STYLE, current_style = DEFAULT_STYLE;
 static AppTimer *preview_timer;
 
 static bool valid_style(int style) {
-  return style >= 0 && (style >> 4) <= 2 && (style & 15) <= TEKTUR_FONT;
+  return style >= 0 && (style >> 4) <= 2 && (style & 15) < ARRAY_LENGTH(clock_fonts) + EXTRA_CLOCK_FONTS;
 }
 
 static void restore_style(void *context) {
@@ -150,12 +150,9 @@ static void draw_number(GContext *ctx, GRect box, int value, bool clock_field, G
     graphics_fill_rect(ctx, box, 0, GCornerNone);
   }
   unsigned font = current_style & 15;
-  if (font == RETIRED_FONT) font = DEFAULT_STYLE & 15;
   if (clock_field && font >= ARRAY_LENGTH(clock_fonts)) {
     graphics_context_set_fill_color(ctx, color);
-    unsigned bitmap_index = font - ARRAY_LENGTH(clock_fonts);
-    if (font == TEKTUR_FONT) bitmap_index--;  // Saved IDs keep the retired slot.
-    if (draw_clock_digits(ctx, box, value, bitmap_index)) {
+    if (draw_clock_digits(ctx, box, value, font - ARRAY_LENGTH(clock_fonts))) {
       if (current_style >> 4) stretch_clock(ctx, destination, false);
       return;
     }

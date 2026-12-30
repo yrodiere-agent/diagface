@@ -12,23 +12,22 @@
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [
-      "aplite",
-      "basalt",
-      "chalk",
-      "diorite",
       "emery",
-      "flint",
-      "gabbro"
+      "flint"
     ],
     "watchapp": {
       "watchface": true
     },
     "messageKeys": [
       "Slot",
-      "Reading"
+      "Reading",
+      "ClockStyle"
     ],
     "resources": {
-      "media": []
+      "media": [
+        {"type": "raw", "name": "CLOCK_DIGITS", "file": "data/clock-digits.bin"},
+        {"type": "raw", "name": "CLOCK_FONT_LICENSES", "file": "licenses/clock-fonts.txt"}
+      ]
     },
     "capabilities": [
       "configurable"

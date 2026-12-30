@@ -19,19 +19,19 @@ var subscriptions = [],
   busy = false;
 
 function flush() {
-  var key = Object.keys(pending)[0];
+  var key = pending.style ? "style" : pending.preview ? "preview" : Object.keys(pending)[0];
   if (busy || key === undefined) return;
   var bytes = pending[key];
   delete pending[key];
   busy = true;
   Pebble.sendAppMessage(
-    { Slot: Number(key), Reading: bytes },
+    (key === "style" || key === "preview") ? { ClockStyle: bytes } : { Slot: Number(key), Reading: bytes },
     function () {
       busy = false;
       flush();
     },
     function () {
-      if (!pending[key]) pending[key] = bytes;
+      if (key !== "preview" && !pending[key]) pending[key] = bytes;
       setTimeout(function () {
         busy = false;
         flush();
@@ -118,6 +118,10 @@ function publish(slot, row, merged, envelope, instanceId) {
     if (text) {
       var value = row.shape === "numericValue" ? text.value : text.text;
       if (value !== undefined && value !== null) {
+        if (row.category === "weather" && row.text === "temperature" &&
+            typeof value === "string") {
+          value = value.replace(/^\s*([+−-]?\d+(?:[.,]\d+)?)\s*(?:°\s*[CF]?|[CF])\s*$/i, "$1");
+        }
         bytes[2] |= 4;
         // Five complete characters suffice to detect overflow on a
         // four-character line.
@@ -158,7 +162,15 @@ function subscribe(row, data, error, namesOnly) {
   });
 }
 
+function clockStyle(value) {
+  return typeof value === "number" && value === (value | 0) && value >= 0 &&
+    (value >> 4) <= 2 && (value & 15) <= 14 ? value : 0x17;
+}
+
 function refresh() {
+  delete pending.preview;
+  pending.style = [clockStyle(config.clockStyle), 0];
+  flush();
   subscriptions.forEach(function (s) {
     s.unsubscribe();
   });
@@ -222,6 +234,11 @@ Pebble.addEventListener("configmessage", function (event) {
   var msg = event.data;
   if (msg.op === "load")
     event.respond({ config: config, plugins: Pebble.enumeratePlugins() });
+  if (msg.op === "previewClock") {
+    pending.preview = [clockStyle(msg.style), 1];
+    flush();
+    event.respond({ queued: true });
+  }
   if (msg.op === "save") {
     config = msg.config;
     localStorage.setItem("horizontal", JSON.stringify(config));

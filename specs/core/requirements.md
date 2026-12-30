@@ -2,7 +2,7 @@
 
 ## CORE-001 Diagonal time display
 
-The watchface displays the hours at the upper left and minutes at the lower right. Follow the watch’s 12/24-hour preference and always display two digits for each field.
+The watchface displays the hours at the upper left and minutes at the lower right. Follow the watch’s 12/24-hour preference and always display two digits for each field. Each clock field occupies two-thirds of the screen width and half the height. The opposite plugin corner occupies the remaining third. Center each digit pair horizontally. Use heavy block numerals with a narrow inter-digit gap. Leave a larger margin at the top and bottom of the screen than at the center seam.
 
 ## CORE-002 Plugins
 
@@ -14,7 +14,7 @@ The watchface defines display areas for plugin information. In the watchface set
 
 ## CORE-004 Plugin corner layout
 
-Users choose the orientation independently for the upper-right and lower-left corners. Horizontal provides four stacked rows. Rotate right and Rotate left each provide two columns of sideways text. Rotate right turns the text clockwise so the bottoms of the letters face left. Rotate left turns it counterclockwise so the bottoms face right. Each corner remembers separate horizontal and sideways assignments. Both rotations share the sideways assignments.
+Users choose the orientation independently for the upper-right and lower-left corners. The two outer edges of each property corner use the same padding as the clock fields. The edges shared with another field have no added margin. Horizontal provides four stacked rows. Rotate right and Rotate left each provide two columns of sideways text. Rotate right turns the text clockwise so the bottoms of the letters face left. Rotate left turns it counterclockwise so the bottoms face right. Each corner remembers separate horizontal and sideways assignments. Both rotations share the sideways assignments.
 
 ## CORE-005 Two-row plugin areas
 
@@ -24,7 +24,7 @@ In either orientation, preserve individual assignments while their slots are com
 
 ## CORE-006 Text and icons
 
-For each row or column, users can select optional text and optional icons from the same plugin. Icons can appear before the text, after it, or at both ends, relative to the reading direction. A horizontal row containing text allows at most one icon. An area can also be empty.
+For each row or column, users can select optional text and optional icons from the same plugin. Icons can appear before the text, after it, or at both ends, relative to the reading direction. A horizontal row containing text allows at most one icon. With both assigned, anchor the icon to its selected edge and the text to the opposite edge, including when either displays a missing-property placeholder. An area can also be empty.
 
 ## CORE-007 Text fit
 
@@ -36,15 +36,15 @@ In either rotated orientation, users can assign one plugin reading to both colum
 
 ## CORE-009 Clock typefaces
 
-Hours and minutes share a typeface by default. Users can choose a different typeface for either. The selector presents a short list of typefaces suited to clock numerals first and may include additional suitable options.
+Hours and minutes default to built-in LECO Bold 38 with one extra pixel of stroke on either edge. Settings offer every built-in LECO numeral variant and separate stroke adjustment, with a preview before saving. Native, +1 px, and +2 px stroke widths apply to every clock typeface and stay selected when changing typefaces. Additional clock choices are Quartz LCD, Bungee, Black Ops One, Saira Stencil One, Russo One, and Tektur Black. Users can choose a different typeface for either. The selector presents a short list of typefaces suited to clock numerals first and may include additional suitable options.
 
 ## CORE-010 Clock colors
 
-Settings present preset hour and minute color combinations first. A Custom option lets the user choose the hour and minute colors independently.
+On Time 2 the default scheme uses light blue hours and cyan minutes on black. Settings present preset hour and minute color combinations first. A Custom option lets the user choose the hour and minute colors independently.
 
 ## CORE-011 Plugin corner appearance
 
-Users can choose one typeface and one foreground color for the upper-right plugin corner and independently choose both for the lower-left plugin corner. These choices apply throughout each corner in every orientation.
+Users can choose one typeface and one foreground color for the upper-right plugin corner and independently choose both for the lower-left plugin corner. These choices apply throughout each corner in every orientation. Use built-in Pebble fonts for property text, with a default that supports weekday and month abbreviations.
 
 ## CORE-012 Watchface background
 
@@ -52,7 +52,7 @@ The entire watchface uses a fixed black background with every preset and custom 
 
 ## CORE-013 Built-in date and AM/PM fields
 
-Users can assign a three-letter month, a three-letter weekday, or the numeric day of the month independently to a corner display area. Month and weekday abbreviations are English. A separate AM/PM field is also selectable. All four fields use the watch’s local clock and are available with no plugins installed. The day of the month can also use a horizontal row pair as described in CORE-005.
+Users can assign a three-letter month, a three-letter weekday, or the numeric day of the month independently to a corner display area. Month and weekday abbreviations are uppercase English. Three-letter alphabetic plugin abbreviations also display in uppercase. A separate AM/PM field is also selectable. All four fields use the watch’s local clock and are available with no plugins installed. The day of the month can also use a horizontal row pair as described in CORE-005, with its digits centered and scaled to nearly the full height of the pair.
 
 ## CORE-014 First-launch layout
 
@@ -64,7 +64,7 @@ Both plugin corners start in horizontal mode. Counting from the top of each corn
 | 2 | Built-in three-letter weekday | Built-in three-letter month |
 | 3–4 | Both empty | One built-in day-of-month reading spanning both rows |
 
-The weather row uses the preferred Pebble weather provider and the first location in Pebble’s weather settings. Users can change these initial assignments in the watchface settings.
+Display the weather temperature as a number in the provider’s configured unit, without the unit suffix. The weather row uses the preferred Pebble weather provider and the first location in Pebble’s weather settings. Users can change these initial assignments in the watchface settings.
 
 ## CORE-015 Missing plugin properties
 
@@ -73,6 +73,10 @@ Display a circled question mark in place of each assigned property that is unava
 ## CORE-016 Pebble 2 Duo appearance
 
 On Pebble 2 Duo, the hours, minutes, corner text, and icons appear in white on the fixed black background. Watchface settings for the Duo hide all color controls, including palette presets and custom color pickers.
+
+## CORE-017 Supported watches
+
+The watchface supports only Pebble Time 2 (`emery`) and Pebble 2 Duo (`flint`). Time 2 is the primary target.
 
 ## Proposed first release
 

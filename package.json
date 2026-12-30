@@ -1,7 +1,10 @@
 {
   "name": "diagface",
-  "author": "MakeAwesomeHappen",
-  "version": "1.0.0",
+  "author": "yrodiere",
+  "version": "0.0.0",
+  "description": "A diagonal Pebble watchface with configurable plugin readings for Time 2 and Pebble 2 Duo.",
+  "repository": "github:yrodiere/diagface",
+  "homepage": "https://github.com/yrodiere/diagface#readme",
   "keywords": ["pebble-app"],
   "license": "Apache-2.0",
   "private": true,

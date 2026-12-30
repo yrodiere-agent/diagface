@@ -17,6 +17,12 @@ pebble install --emulator emery --vnc
 
 See the [verification skill](.agents/skills/pebble-verify/SKILL.md) for logs, screenshots and interaction checks, and the [Pebble SDK documentation](https://developer.repebble.com/) for the C API.
 
+### Builds and releases
+
+Pull requests and pushes to main build the watchface and check its default clock on the Time 2 and Duo emulators. Download the PBW from the workflow’s `pebble-build` artifact. Configure the GitHub `release` environment to allow the branch `main` and tags matching `v*`.
+
+After CI passes on `main`, open **Actions → Publish diagface → Run workflow**, select **main**, and enter a version without the `v` (for example, `1.2.0`). The workflow builds the PBW, tags the exact commit it packaged, and publishes the GitHub release. Pushing a version tag such as `v1.2.0` also starts a release. A successful release triggers Pebble Appstore publication of the same bundle. See the [store setup and listing](appstore/README.md).
+
 ### Finding your way around
 
 The [watchface](src/c/diagface.c) draws the clock and cached readings. Its [PebbleKit JS companion](src/pkjs/index.js) subscribes to plugin sources and sends updates to the watch. The [bundled settings page](settings.html) discovers sources and edits horizontal assignments through the companion.

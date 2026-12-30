@@ -1,0 +1,1 @@
+diagface displays large diagonal hours and minutes on Pebble Time 2 and Pebble 2 Duo. The two opposite corners show the date, weather, or readings from installed Pebble plugins. Assign readings to individual rows or combine two rows for a larger field. Choose a clock typeface and stroke width and preview them on your watch before saving.

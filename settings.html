@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>diagface settings</title>
+  <style>
+    body {
+      font: 1rem system-ui;
+      max-width: 36rem;
+      margin: auto;
+      padding: 1rem;
+    }
+    fieldset {
+      margin: 1rem 0;
+      border: 1px solid #888;
+      border-radius: 0.4rem;
+    }
+    label {
+      display: block;
+      margin: 0.5rem 0;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 0.35rem;
+      max-width: 100%;
+    }
+    select {
+      display: block;
+      width: 100%;
+    }
+  </style>
+  <h1>Corner settings</h1>
+  <main></main>
+  <button disabled id="save">Save assignments</button>
+  <output role="status"></output>
+  <script>
+    const main = document.querySelector("main"),
+      statusText = document.querySelector("output");
+    const sources = [
+      {
+        name: "Preferred weather",
+        category: "weather",
+        item: "location",
+        properties: {
+          temperature: ["shortText", "numericValue"],
+          condition: ["icon", "shortText"],
+        },
+      },
+    ];
+    let config;
+    const call = (op, data = {}) =>
+      Pebble.sendMessage("pkjs", Object.assign({ op }, data));
+    function element(parent, tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text || "";
+      parent.appendChild(node);
+      return node;
+    }
+    function select(parent, label, choices, current, change) {
+      const input = element(element(parent, "label", label), "select");
+      if (current && !choices.some((c) => c[0] === current))
+        choices.push([current, current + " (unavailable)"]);
+      choices.forEach(([value, text]) =>
+        input.add(new Option(text, value, false, value === current)),
+      );
+      input.onchange = () => change(input.value);
+      return input;
+    }
+    function sourceKey(s) {
+      return JSON.stringify([s.plugin || "", s.category, s.item]);
+    }
+    const names = ["Empty", "Weekday", "Month", "Day of month", "AM/PM"];
+    function editor(parent, row, replace) {
+      const choices = names
+        .map((n, i) => [String(i), n])
+        .concat(sources.map((s) => [sourceKey(s), s.name]));
+      const key = row.kind === 5 ? sourceKey(row) : String(row.kind || 0);
+      select(parent, "Source", choices, key, (value) => {
+        const s = sources.find((s) => sourceKey(s) === value);
+        replace(
+          s
+            ? { kind: 5, plugin: s.plugin, category: s.category, item: s.item }
+            : { kind: Number(value) },
+        );
+        render();
+      });
+      if (row.kind !== 5) return;
+      const source = sources.find((s) => sourceKey(s) === key);
+      const first =
+        row.category === "weather" && row.item === "location"
+          ? "First saved weather location"
+          : "First instance";
+      const instance = select(
+        parent,
+        "Instance",
+        [["", first]],
+        row.instance || "",
+        (v) => (row.instance = v),
+      );
+      call("instances", { source: row }).then((items) => {
+        if (!Array.isArray(items)) return;
+        items.forEach(([id, name]) => {
+          const existing = Array.from(instance.options).find(
+            (o) => o.value === id,
+          );
+          if (existing) existing.text = name;
+          else instance.add(new Option(name, id, false, row.instance === id));
+        });
+      });
+      const texts = [["", "None"]],
+        icons = [["", "None"]];
+      Object.entries((source && source.properties) || {}).forEach(
+        ([prop, shapes]) => {
+          shapes.forEach((shape) => {
+            if (shape === "shortText" || shape === "numericValue")
+              texts.push([JSON.stringify([prop, shape]), prop + " · " + shape]);
+            if (shape === "icon") icons.push([prop, prop]);
+          });
+        },
+      );
+      select(
+        parent,
+        "Text",
+        texts,
+        row.text ? JSON.stringify([row.text, row.shape]) : "",
+        (v) => {
+          [row.text, row.shape] = v ? JSON.parse(v) : ["", ""];
+          if (row.text && row.before && row.after) row.after = "";
+          render();
+        },
+      );
+      ["before", "after"].forEach((side) => {
+        const other = side === "before" ? "after" : "before";
+        select(parent, "Icon " + side, icons.slice(), row[side] || "", (v) => {
+          row[side] = v;
+          if (v && row.text) row[other] = "";
+          render();
+        });
+      });
+    }
+    function render() {
+      main.replaceChildren();
+      for (let p = 0; p < 4; p++) {
+        if (p % 2 === 0) element(main, "h2", p ? "Lower left" : "Upper right");
+        const box = element(main, "fieldset"),
+          start = (p % 2) * 2 + 1;
+        element(box, "legend", "Rows " + start + "–" + (start + 1));
+        const label = element(box, "label"),
+          check = element(label, "input");
+        check.type = "checkbox";
+        check.checked = config.merged[p];
+        label.append(" Combine rows");
+        check.onchange = () => {
+          config.merged[p] = check.checked;
+          render();
+        };
+        if (config.merged[p])
+          editor(box, config.pairs[p], (v) => (config.pairs[p] = v));
+        else
+          for (let j = 0; j < 2; j++) {
+            const i = 2 * p + j;
+            element(box, "h3", "Row " + (start + j));
+            editor(box, config.rows[i], (v) => (config.rows[i] = v));
+          }
+      }
+    }
+    call("load")
+      .then((data) => {
+        config = data.config;
+        data.plugins.forEach((plugin) =>
+          (plugin.sources || []).forEach((s) =>
+            s.items.forEach((item) =>
+              sources.push({
+                plugin: plugin.uuid,
+                name: plugin.name + " · " + s.category + "/" + item,
+                category: s.category,
+                item,
+                properties: s.properties,
+              }),
+            ),
+          ),
+        );
+        render();
+        save.disabled = false;
+      })
+      .catch(
+        () =>
+          (statusText.textContent =
+            "Open diagface on the watch, then reopen settings."),
+      );
+    save.onclick = async () => {
+      const result = await call("save", { config });
+      statusText.textContent = result.saved
+        ? "Assignments saved."
+        : "Save failed.";
+    };
+  </script>
+</html>

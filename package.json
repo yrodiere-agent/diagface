@@ -24,10 +24,22 @@
       "watchface": true
     },
     "messageKeys": [
-      "dummy"
+      "Slot",
+      "Reading"
     ],
     "resources": {
       "media": []
-    }
+    },
+    "capabilities": [
+      "configurable"
+    ],
+    "configPage": "settings.html",
+    "usesPermissions": [
+      {
+        "name": "Location",
+        "reason": "Display weather for your saved Pebble locations.",
+        "required": false
+      }
+    ]
   }
 }

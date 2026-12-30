@@ -1,3 +1,12 @@
+The bitmap digits derived from the following five fonts in clock-digits.bin
+are distributed under the SIL Open Font License, Version 1.1. Each set is
+a digit-only bitmap conversion. The Tektur set uses the Black weight.
+The settings entry "Arcade Sans" is derived from Russo One.
+
+Additional copyright notices embedded in the original font files:
+Black Ops One: Copyright 2022 The PinyonScript Project Authors (https://github.com/SorkinType/Black-Ops)
+Saira Stencil One: Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira)
+
 blackopsone
 Copyright 2022 The Black-Ops Project Authors (https://github.com/googlefonts/googlefonts-project-template)
 

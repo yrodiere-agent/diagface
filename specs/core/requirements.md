@@ -36,7 +36,7 @@ In either rotated orientation, users can assign one plugin reading to both colum
 
 ## CORE-009 Clock typefaces
 
-Hours and minutes default to built-in LECO Bold 38 with one extra pixel of stroke on either edge. Settings offer every built-in LECO numeral variant and separate stroke adjustment, with a preview before saving. Native, +1 px, and +2 px stroke widths apply to every clock typeface and stay selected when changing typefaces. Additional clock choices are Quartz LCD, Bungee, Black Ops One, Saira Stencil One, Russo One, and Tektur Black. Users can choose a different typeface for either. The selector presents a short list of typefaces suited to clock numerals first and may include additional suitable options.
+Hours and minutes default to built-in LECO Bold 38 with one extra pixel of stroke on either edge. Settings offer every built-in LECO numeral variant and separate stroke adjustment, with a preview before saving. Native, +1 px, and +2 px stroke widths apply to every clock typeface and stay selected when changing typefaces. Additional clock choices are Quartz LCD, Bungee, Black Ops One, Saira Stencil One, Arcade Sans, and Tektur Black. Users can choose a different typeface for either. The selector presents a short list of typefaces suited to clock numerals first and may include additional suitable options.
 
 ## CORE-010 Clock colors
 
